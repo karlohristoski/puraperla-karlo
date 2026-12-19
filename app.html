@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="mk">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pura Perla – Советник за нега на кожа</title>
+  <meta name="description"
+    content="Персонализирана консултација за нега на кожа од Pura Perla. Добијте препорака за утринска, вечерна и неделна рутина со производи од puraperla.mk.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">PP</span>
+        <div class="brand-text">
+          <span class="brand-name">Pura Perla</span>
+          <span class="brand-subtitle">Природна козметика · Советник за нега</span>
+        </div>
+      </div>
+      <div class="header-badge" aria-label="Приватност">
+        <span class="privacy-dot" aria-hidden="true"></span>
+        <span>Одговорите не се зачувуваат</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-main">
+    <!-- Welcome screen -->
+    <section id="welcome-screen" class="screen card welcome-card" aria-labelledby="welcome-title">
+      <p class="eyebrow">Персонализирана консултација</p>
+      <h1 id="welcome-title" class="display-title">Пронајдете ја вашата природна рутина за нега</h1>
+      <p class="lead-text">
+        Одговорете на неколку кратки прашања за вашата кожа и добијте препорака составена
+        од производите на Pura Perla, прилагодена на вашите потреби.
+      </p>
+
+      <div class="welcome-highlights">
+        <div class="highlight-item">
+          <span class="highlight-title">Без регистрација</span>
+          <span class="highlight-desc">Започнете веднаш, без име, е-пошта или сметка.</span>
+        </div>
+        <div class="highlight-item">
+          <span class="highlight-title">Целосна приватност</span>
+          <span class="highlight-desc">Одговорите остануваат само привремено во прелистувачот и се бришат при
+            освежување.</span>
+        </div>
+        <div class="highlight-item">
+          <span class="highlight-title">Линкови до продавницата</span>
+          <span class="highlight-desc">Проверете ги тековните цени и детали директно на puraperla.mk.</span>
+        </div>
+      </div>
+
+      <div class="welcome-actions">
+        <button id="start-btn" type="button" class="btn btn-primary btn-lg">
+          Започнете консултација
+        </button>
+      </div>
+    </section>
+
+    <!-- Questionnaire screen -->
+    <section id="quiz-screen" class="screen card quiz-card" aria-live="polite" hidden>
+      <div class="progress-header">
+        <div class="progress-meta">
+          <span id="question-group" class="question-group"></span>
+          <span id="progress-text" class="progress-text"></span>
+        </div>
+        <div id="progress-track" class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="16"
+          aria-valuenow="1" aria-label="Напредок низ прашалникот">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="question-body" class="question-body">
+        <h2 id="question-title" class="question-title" tabindex="-1"></h2>
+        <p id="question-hint" class="question-hint" hidden></p>
+        <div id="options-container" class="options-container"></div>
+        <p id="validation-message" class="validation-message" role="alert" hidden></p>
+      </div>
+
+      <div class="quiz-actions">
+        <button id="back-btn" type="button" class="btn btn-secondary">
+          Назад
+        </button>
+        <button id="next-btn" type="button" class="btn btn-primary">
+          Продолжи
+        </button>
+      </div>
+    </section>
+
+    <!-- Short loading transition -->
+    <section id="loading-screen" class="screen card loading-card" aria-live="polite" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <h2 class="loading-title">Ја подготвуваме вашата рутина...</h2>
+      <p class="loading-text">Ги анализираме вашите одговори локално во вашиот прелистувач.</p>
+    </section>
+
+    <!-- Result screen -->
+    <section id="result-screen" class="screen result-screen" aria-labelledby="result-title" hidden>
+      <div class="card result-hero">
+        <p class="eyebrow">Вашата рутина е подготвена</p>
+        <h1 id="result-title" class="display-title">Персонализирана препорака од Pura Perla</h1>
+        <p id="result-intro" class="lead-text"></p>
+        <div id="early-stop-note" class="notice-banner" hidden></div>
+        <div id="missing-products-note" class="notice-banner notice-warning" hidden></div>
+      </div>
+
+      <div class="card profile-card" aria-labelledby="profile-heading">
+        <h2 id="profile-heading" class="section-heading">Краток профил на вашата кожа</h2>
+        <p class="muted-note">
+          Овој профил постои само привремено во меморијата на страницата и не се зачувува ниту испраќа.
+        </p>
+        <dl id="profile-summary" class="profile-grid"></dl>
+      </div>
+
+      <section id="section-products" class="routine-section" aria-labelledby="products-heading">
+        <div class="routine-section-header">
+          <h2 id="products-heading" class="section-heading">Препорачани производи</h2>
+          <p class="muted-note">Сите производи од вашата препорачана рутина.</p>
+        </div>
+        <div id="products-list" class="products-grid"></div>
+      </section>
+
+      <section id="section-summary" class="card summary-card" aria-labelledby="summary-heading">
+        <div class="summary-header">
+          <div>
+            <h2 id="summary-heading" class="section-heading">Преглед на рутината</h2>
+            <p class="muted-note">
+              Цените не се прикажуваат овде — проверете ги актуелните цени директно на puraperla.mk.
+            </p>
+          </div>
+          <button id="restore-removed-btn" type="button" class="btn btn-text" hidden>
+            Врати отстранети производи
+          </button>
+        </div>
+
+        <ul id="summary-items" class="summary-items"></ul>
+
+        <div id="cart-feedback" class="cart-feedback" role="status" aria-live="polite" hidden></div>
+
+        <div class="result-actions">
+          <button id="add-to-cart-btn" type="button" class="btn btn-primary btn-lg">
+            Додај ја рутината во кошничка
+          </button>
+          <button id="restart-btn" type="button" class="btn btn-secondary btn-lg">
+            Започни повторно
+          </button>
+        </div>
+      </section>
+
+      <aside class="card disclaimer-card" aria-label="Важна напомена">
+        <p id="medical-disclaimer" class="disclaimer-text">
+          Овој советник дава општи предлози за нега, не медицински совет. За проблеми со кожата, консултирајте
+          дерматолог.
+        </p>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Pura Perla · Природна козметика · Скопје</p>
+    <p class="footer-note">Сите податоци за производите се од puraperla.mk. Прашалникот не зачувува лични податоци.</p>
+  </footer>
+
+  <!-- Confirmation dialog for restarting -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="modal-card card">
+      <h2 id="confirm-title" class="section-heading">Дали сакате да започнете повторно?</h2>
+      <p class="lead-text modal-text">
+        Сите тековни одговори и избрани количини веднаш ќе бидат избришани од меморијата.
+      </p>
+      <div class="modal-actions">
+        <button id="confirm-cancel-btn" type="button" class="btn btn-secondary">Откажи</button>
+        <button id="confirm-restart-btn" type="button" class="btn btn-primary">Избриши и започни</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exact load order from SPEC.md + separate cart integration module -->
+  <script src="products.js"></script>
+  <script src="questions.js"></script>
+  <script src="rules.js"></script>
+  <script src="data.js"></script>
+  <script src="test-cases.js"></script>
+  <script src="cart.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
