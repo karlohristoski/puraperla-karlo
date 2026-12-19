@@ -16,7 +16,8 @@ function createEmptyState() {
     answers: {},
     stoppedEarly: false,
     routine: null,
-    recommendedItems: []
+    recommendedItems: [],
+    addedToCartIds: []
   };
 }
 
@@ -738,10 +739,45 @@ function buildRoutineItems(routine) {
         renderRoutineSummary();
       }
 
-      // Display status feedback below the price summary for cart actions.
-      function showCartFeedback(message, type) {
+      // Display status feedback below the summary, optionally with clickable product/cart links.
+      function showCartFeedback(message, type, products) {
         const el = document.getElementById('cart-feedback');
-        el.textContent = message;
+        clearElement(el);
+
+        const text = document.createElement('p');
+        text.className = 'cart-feedback-text';
+        text.textContent = message;
+        el.appendChild(text);
+
+        if (Array.isArray(products) && products.length > 0) {
+          const list = document.createElement('ul');
+          list.className = 'cart-feedback-links';
+
+          for (const product of products) {
+            const li = document.createElement('li');
+            const link = document.createElement('a');
+            link.className = 'product-link';
+            link.href = product.url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = `${product.name} — отвори на puraperla.mk →`;
+            li.appendChild(link);
+            list.appendChild(li);
+          }
+
+          const cartLi = document.createElement('li');
+          const cartLink = document.createElement('a');
+          cartLink.className = 'product-link';
+          cartLink.href = 'https://puraperla.mk/index.php?route=checkout/cart';
+          cartLink.target = '_blank';
+          cartLink.rel = 'noopener noreferrer';
+          cartLink.textContent = 'Отвори Шопинг Кошничка на puraperla.mk →';
+          cartLi.appendChild(cartLink);
+          list.appendChild(cartLi);
+
+          el.appendChild(list);
+        }
+
         el.className = 'cart-feedback';
         if (type === 'success') {
           el.classList.add('is-success');
@@ -754,7 +790,7 @@ function buildRoutineItems(routine) {
       // Hide cart status feedback.
       function hideCartFeedback() {
         const el = document.getElementById('cart-feedback');
-        el.textContent = '';
+        clearElement(el);
         el.className = 'cart-feedback';
         el.hidden = true;
       }
@@ -762,6 +798,7 @@ function buildRoutineItems(routine) {
       // Send ONLY product IDs and quantities to the separate cart module.
       async function handleAddToCart() {
         const btn = document.getElementById('add-to-cart-btn');
+        const originalLabel = 'Додај ги сите во кошничка';
         const cartPayload = state.recommendedItems
           .filter((item) => !item.removed && item.product.inStock)
           .map((item) => ({
@@ -769,14 +806,51 @@ function buildRoutineItems(routine) {
             quantity: item.quantity
           }));
 
+        if (cartPayload.length === 0) {
+          showCartFeedback('Нема избрани достапни производи за додавање во кошничка.', 'error');
+          return;
+        }
+
         btn.disabled = true;
-        const result = await PuraPerlaCart.addRoutineToCart(cartPayload);
-        btn.disabled = cartPayload.length === 0;
+        btn.textContent = 'Се додаваат производите...';
+        showCartFeedback('Се додаваат избраните производи во кошничката на puraperla.mk...', 'warning');
+
+        const result = await PuraPerlaCart.addRoutineToCart(cartPayload, state.addedToCartIds);
+
+        if (Array.isArray(result.addedIds)) {
+          for (const id of result.addedIds) {
+            if (!state.addedToCartIds.includes(id)) {
+              state.addedToCartIds.push(id);
+            }
+          }
+        }
+
+        btn.disabled = false;
+        btn.textContent = originalLabel;
 
         if (result.ok) {
           showCartFeedback(result.message, 'success');
+          if (result.cartUrl) {
+            window.setTimeout(() => {
+              window.location.href = result.cartUrl;
+            }, 900);
+          }
         } else if (result.status === 'unconfigured') {
           showCartFeedback(result.message, 'warning');
+        } else if (Array.isArray(result.failedIds) && result.failedIds.length > 0) {
+          const failedProducts = result.failedIds
+            .map((id) => PRODUCTS.find((item) => item.id === id))
+            .filter(Boolean);
+          const failedNames = result.failedIds.map((id) => {
+            const p = PRODUCTS.find((item) => item.id === id);
+            return p ? p.name : `ID ${id}`;
+          });
+          showCartFeedback(
+            `Не можевме автоматски да ги додадеме следните производи: ${failedNames.join(', ')}. ` +
+            'Можете да ги отворите директно преку линковите подолу и да ги додадете во кошничка:',
+            'error',
+            failedProducts
+          );
         } else {
           showCartFeedback(result.message, 'error');
         }

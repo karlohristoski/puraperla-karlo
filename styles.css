@@ -1048,6 +1048,19 @@ input:focus-visible,
   color: var(--error-text);
 }
 
+.cart-feedback-text {
+  margin: 0;
+}
+
+.cart-feedback-links {
+  list-style: none;
+  margin: 0.65rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
 .result-actions {
   display: flex;
   flex-direction: column;

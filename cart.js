@@ -12,9 +12,9 @@
 // Never pass questionnaire answers, skin profiles, or recommendation notes here.
 
 const CART_CONFIG = {
-  enabled: false,
+  enabled: true,
   endpoint: '/index.php?route=checkout/cart/add',
-  cartUrl: 'https://puraperla.mk/index.php?route=checkout/cart'
+  cartUrl: '/index.php?route=checkout/cart'
 };
 
 let cartSubmissionInFlight = false;
@@ -38,14 +38,21 @@ function sanitizeCartItems(items) {
 }
 
 // Submit selected products (ID + quantity only) to the verified OpenCart endpoint.
-async function addRoutineToCart(items) {
-  const cleanItems = sanitizeCartItems(items);
+// Skips any product IDs already added in this session so retries do not duplicate them.
+async function addRoutineToCart(items, alreadyAddedIds) {
+  const skipSet = new Set(Array.isArray(alreadyAddedIds) ? alreadyAddedIds : []);
+  const cleanItems = sanitizeCartItems(items).filter((item) => !skipSet.has(item.productId));
 
   if (cleanItems.length === 0) {
     return {
-      ok: false,
-      status: 'empty',
-      message: 'Нема избрани достапни производи за додавање во кошничка.'
+      ok: skipSet.size > 0,
+      status: skipSet.size > 0 ? 'success' : 'empty',
+      addedIds: [],
+      failedIds: [],
+      cartUrl: CART_CONFIG.cartUrl,
+      message: skipSet.size > 0
+        ? 'Сите избрани производи се веќе додадени во кошничката на puraperla.mk.'
+        : 'Нема избрани достапни производи за додавање во кошничка.'
     };
   }
 
@@ -53,6 +60,8 @@ async function addRoutineToCart(items) {
     return {
       ok: false,
       status: 'busy',
+      addedIds: [],
+      failedIds: [],
       message: 'Додавањето е веќе во тек. Ве молиме почекајте.'
     };
   }
@@ -61,6 +70,8 @@ async function addRoutineToCart(items) {
     return {
       ok: false,
       status: 'unconfigured',
+      addedIds: [],
+      failedIds: cleanItems.map((i) => i.productId),
       message:
         'Директното додавање во кошничката на puraperla.mk сè уште не е активирано во оваа самостојна верзија. ' +
         'Отворете го линкот кај секој производ за да го додадете директно на puraperla.mk.'
@@ -69,6 +80,7 @@ async function addRoutineToCart(items) {
 
   cartSubmissionInFlight = true;
   const addedIds = [];
+  const failedIds = [];
 
   try {
     for (const item of cleanItems) {
@@ -76,50 +88,50 @@ async function addRoutineToCart(items) {
       body.append('product_id', String(item.productId));
       body.append('quantity', String(item.quantity));
 
-      const response = await fetch(CART_CONFIG.endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
-        },
-        credentials: 'same-origin',
-        body: body.toString()
-      });
+      try {
+        const response = await fetch(CART_CONFIG.endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+          },
+          credentials: 'same-origin',
+          body: body.toString()
+        });
 
-      if (!response.ok) {
-        return {
-          ok: false,
-          status: 'error',
-          addedIds,
-          message: 'Настана грешка при додавање на производ (ID ' + item.productId + '). Обидете се повторно.'
-        };
+        if (!response.ok) {
+          failedIds.push(item.productId);
+          continue;
+        }
+
+        const data = await response.json();
+        if (data && data.error) {
+          failedIds.push(item.productId);
+          continue;
+        }
+
+        addedIds.push(item.productId);
+      } catch (itemError) {
+        failedIds.push(item.productId);
       }
+    }
 
-      const data = await response.json();
-      if (data && data.error) {
-        return {
-          ok: false,
-          status: 'error',
-          addedIds,
-          message: 'Производот (ID ' + item.productId + ') не можеше да се додаде во кошничка.'
-        };
-      }
-
-      addedIds.push(item.productId);
+    if (failedIds.length > 0) {
+      return {
+        ok: false,
+        status: 'partial_error',
+        addedIds,
+        failedIds,
+        message: 'Некои производи не можеа да се додадат во кошничката на puraperla.mk.'
+      };
     }
 
     return {
       ok: true,
       status: 'success',
       addedIds,
+      failedIds: [],
       cartUrl: CART_CONFIG.cartUrl,
       message: 'Сите избрани производи се успешно додадени во кошничката на puraperla.mk.'
-    };
-  } catch (error) {
-    return {
-      ok: false,
-      status: 'network_error',
-      addedIds,
-      message: 'Не можеме да се поврземе со кошничката на puraperla.mk. Проверете ја врската или додадете ги производите преку нивните линкови.'
     };
   } finally {
     cartSubmissionInFlight = false;
