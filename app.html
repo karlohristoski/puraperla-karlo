@@ -7,6 +7,9 @@
   <title>Pura Perla – Советник за нега на кожа</title>
   <meta name="description"
     content="Персонализирана консултација за нега на кожа од Pura Perla. Добијте препорака за утринска, вечерна и неделна рутина со производи од puraperla.mk.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 
@@ -14,15 +17,20 @@
   <header class="site-header">
     <div class="header-inner">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">PP</span>
+        <img src="logo.png.png" alt="Pura Perla" class="brand-logo">
         <div class="brand-text">
           <span class="brand-name">Pura Perla</span>
           <span class="brand-subtitle">Природна козметика · Советник за нега</span>
         </div>
       </div>
-      <div class="header-badge" aria-label="Приватност">
-        <span class="privacy-dot" aria-hidden="true"></span>
-        <span>Одговорите не се зачувуваат</span>
+      <div class="header-actions">
+        <button id="fun-tip-btn" type="button" class="btn-tip" aria-haspopup="dialog">
+          ✦ Откриј факт
+        </button>
+        <div class="header-badge" aria-label="Приватност">
+          <span class="privacy-dot" aria-hidden="true"></span>
+          <span>Одговорите не се зачувуваат</span>
+        </div>
       </div>
     </div>
   </header>
@@ -94,7 +102,7 @@
     <section id="loading-screen" class="screen card loading-card" aria-live="polite" hidden>
       <div class="spinner" aria-hidden="true"></div>
       <h2 class="loading-title">Ја подготвуваме вашата рутина...</h2>
-      <p class="loading-text">Ги анализираме вашите одговори локално во вашиот прелистувач.</p>
+      <p class="loading-text">Ги анализ/ираме вашите одговори локално во вашиот прелистувач.</p>
     </section>
 
     <!-- Result screen -->
@@ -163,6 +171,26 @@
     <p>Pura Perla · Природна козметика · Скопје</p>
     <p class="footer-note">Сите податоци за производите се од puraperla.mk. Прашалникот не зачувува лични податоци.</p>
   </footer>
+
+  <!-- Pearl celebration layer for completing a section -->
+  <div id="pearl-layer" class="pearl-layer" aria-hidden="true"></div>
+  <div id="section-toast" class="section-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Random skincare fact / ingredient / product spotlight modal -->
+  <div id="tip-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tip-modal-title" hidden>
+    <div class="modal-card card tip-modal-card">
+      <p id="tip-modal-type" class="eyebrow"></p>
+      <h2 id="tip-modal-title" class="section-heading"></h2>
+      <p id="tip-modal-body" class="lead-text modal-text"></p>
+      <a id="tip-modal-link" class="product-link tip-modal-link" target="_blank" rel="noopener noreferrer" hidden>
+        Види на puraperla.mk →
+      </a>
+      <div class="modal-actions">
+        <button id="tip-next-btn" type="button" class="btn btn-secondary">Следен совет</button>
+        <button id="tip-close-btn" type="button" class="btn btn-primary">Затвори</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Confirmation dialog for restarting -->
   <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>

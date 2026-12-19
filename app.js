@@ -388,15 +388,21 @@ function buildRoutineItems(routine) {
     // Early stop required by SPEC.md when skin type is normal.
     if (question.id === 'skinType' && state.answers.skinType === 'normal') {
       state.stoppedEarly = true;
+      triggerPearlAnimation('Вашата рутина е подготвена');
       finishConsultation();
       return;
     }
 
     if (state.currentIndex < QUESTIONS.length - 1) {
+      const nextQuestion = QUESTIONS[state.currentIndex + 1];
+      if (nextQuestion.group !== question.group) {
+        triggerPearlAnimation(`Секцијата „${question.group}“ е завршена`);
+      }
       state.currentIndex += 1;
       renderQuestion();
     } else {
       state.stoppedEarly = false;
+      triggerPearlAnimation('Консултацијата е завршена');
       finishConsultation();
     }
   }
@@ -796,28 +802,166 @@ function buildRoutineItems(routine) {
         showScreen('welcome-screen');
       }
 
-      // Attach all UI event listeners once the DOM is ready.
-      function initApp() {
-        document.getElementById('start-btn').addEventListener('click', () => {
-          clearConsultationState();
-          renderQuestion();
-          showScreen('quiz-screen');
-        });
+// Real skincare facts & ingredient notes based strictly on products.js descriptions.
+const SKINCARE_FACTS = [
+  {
+    type: 'Состојка',
+    title: 'Хијалуронска киселина',
+    body: 'Според описите на производите на Pura Perla, хијалуронската киселина е моќен хумектант кој врзува вода и помага да се одржи хидратацијата и еластичноста на кожата.',
+    url: null
+  },
+  {
+    type: 'Состојка',
+    title: 'Масло од јојоба',
+    body: 'Во описот на GLOWY SKIN SERUM, јојобата е наведена како состојка слична на природниот себум на кожата, која помага да се одржи балансот без да ги затвори порите.',
+    url: null
+  },
+  {
+    type: 'Состојка',
+    title: 'Нијацинамид (10%)',
+    body: 'ULTRA-CALMING MOISTURIZER содржи 10% нијацинамид во комбинација со хијалуронска киселина и екстракти од зелен чај, наменет за масна, проблематична и чувствителна кожа.',
+    url: null
+  },
+  {
+    type: 'Состојка',
+    title: 'Бела глина (Каолин)',
+    body: 'Кај производите со бела глина, каолинот се користи за нежно чистење на порите и е особено погоден за сува и чувствителна кожа.',
+    url: null
+  },
+  {
+    type: 'Состојка',
+    title: 'Стабилен Витамин Ц',
+    body: 'YOUTH GLOW SERUM содржи 5% стабилна форма на Витамин Ц. Во упатството се препорачува почетниците првите 2 недели да го користат 2–3 пати неделно.',
+    url: null
+  }
+];
 
-        document.getElementById('back-btn').addEventListener('click', handleBack);
-        document.getElementById('next-btn').addEventListener('click', handleNext);
-        document.getElementById('restore-removed-btn').addEventListener('click', restoreAllRemoved);
-        document.getElementById('add-to-cart-btn').addEventListener('click', handleAddToCart);
-        document.getElementById('restart-btn').addEventListener('click', openRestartModal);
-        document.getElementById('confirm-cancel-btn').addEventListener('click', closeRestartModal);
-        document.getElementById('confirm-restart-btn').addEventListener('click', restartConsultation);
+let lastTipTitle = '';
+let toastTimerId = null;
 
-        document.addEventListener('keydown', (event) => {
-          if (event.key === 'Escape' && !document.getElementById('confirm-modal').hidden) {
-            closeRestartModal();
-          }
-        });
+// Pick a random skincare fact, ingredient note, or in-stock product spotlight.
+function getRandomTip() {
+  const inStockProducts = PRODUCTS.filter((p) => p.inStock && p.description);
+  const spotlights = inStockProducts.map((p) => ({
+    type: 'Производ во фокус',
+    title: p.name,
+    body: getProductReason(p),
+    url: p.url
+  }));
+
+  const pool = [...SKINCARE_FACTS, ...spotlights];
+  if (pool.length === 0) {
+    return SKINCARE_FACTS[0];
+  }
+
+  let pick = pool[Math.floor(Math.random() * pool.length)];
+  if (pool.length > 1 && pick.title === lastTipTitle) {
+    pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+  }
+  lastTipTitle = pick.title;
+  return pick;
+}
+
+// Display a random skincare fact/spotlight inside the modal.
+function showRandomTip() {
+  const tip = getRandomTip();
+  const modal = document.getElementById('tip-modal');
+  document.getElementById('tip-modal-type').textContent = tip.type;
+  document.getElementById('tip-modal-title').textContent = tip.title;
+  document.getElementById('tip-modal-body').textContent = tip.body;
+
+  const linkEl = document.getElementById('tip-modal-link');
+  if (tip.url) {
+    linkEl.href = tip.url;
+    linkEl.hidden = false;
+  } else {
+    linkEl.hidden = true;
+  }
+
+  modal.hidden = false;
+  document.getElementById('tip-next-btn').focus();
+}
+
+// Close the random skincare fact modal.
+function closeTipModal() {
+  document.getElementById('tip-modal').hidden = true;
+}
+
+// Play a subtle floating pearl animation and brief toast when completing a section.
+function triggerPearlAnimation(message) {
+  const toast = document.getElementById('section-toast');
+  if (toast && message) {
+    toast.textContent = message;
+    toast.hidden = false;
+    if (toastTimerId) {
+      window.clearTimeout(toastTimerId);
+    }
+    toastTimerId = window.setTimeout(() => {
+      toast.hidden = true;
+    }, 2200);
+  }
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const layer = document.getElementById('pearl-layer');
+  if (!layer || prefersReduced) {
+    return;
+  }
+
+  clearElement(layer);
+  const count = 14;
+  for (let i = 0; i < count; i += 1) {
+    const pearl = document.createElement('span');
+    pearl.className = 'pearl';
+    const size = 10 + Math.round(Math.random() * 14);
+    const left = 6 + Math.random() * 88;
+    const drift = Math.round((Math.random() - 0.5) * 70);
+    const duration = (1.3 + Math.random() * 0.9).toFixed(2);
+    const delay = (Math.random() * 0.45).toFixed(2);
+
+    pearl.style.width = `${size}px`;
+    pearl.style.height = `${size}px`;
+    pearl.style.left = `${left}%`;
+    pearl.style.setProperty('--pearl-drift', `${drift}px`);
+    pearl.style.setProperty('--pearl-duration', `${duration}s`);
+    pearl.style.setProperty('--pearl-delay', `${delay}s`);
+
+    layer.appendChild(pearl);
+  }
+
+  window.setTimeout(() => {
+    clearElement(layer);
+  }, 2800);
+}
+
+// Attach all UI event listeners once the DOM is ready.
+function initApp() {
+  document.getElementById('start-btn').addEventListener('click', () => {
+    clearConsultationState();
+    renderQuestion();
+    showScreen('quiz-screen');
+  });
+
+  document.getElementById('back-btn').addEventListener('click', handleBack);
+  document.getElementById('next-btn').addEventListener('click', handleNext);
+  document.getElementById('restore-removed-btn').addEventListener('click', restoreAllRemoved);
+  document.getElementById('add-to-cart-btn').addEventListener('click', handleAddToCart);
+  document.getElementById('restart-btn').addEventListener('click', openRestartModal);
+  document.getElementById('confirm-cancel-btn').addEventListener('click', closeRestartModal);
+  document.getElementById('confirm-restart-btn').addEventListener('click', restartConsultation);
+  document.getElementById('fun-tip-btn').addEventListener('click', showRandomTip);
+  document.getElementById('tip-next-btn').addEventListener('click', showRandomTip);
+  document.getElementById('tip-close-btn').addEventListener('click', closeTipModal);
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      if (!document.getElementById('tip-modal').hidden) {
+        closeTipModal();
+      } else if (!document.getElementById('confirm-modal').hidden) {
+        closeRestartModal();
       }
+    }
+  });
+}
 
       document.addEventListener('DOMContentLoaded', initApp);
 
