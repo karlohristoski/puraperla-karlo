@@ -32,3 +32,9 @@ Click through the decision matrix: https://pura-perla-answer-tree.vercel.app
 - `gender` does not change the routine. It is there for a catalogue filter or extras.
 - The weather tip and the catalogue are optional. One small, well-made extra makes your app stand out.
 - Don't edit products.js, questions.js, rules.js or test-cases.js. Your code goes in app.js.
+
+## AI photo analysis
+Photo analysis remains disabled until SKINIC's official API documentation, image-retention and
+deletion terms, age requirements, and a secure backend are verified. The AI entry point explains
+this and does not request or send a photograph. Both questionnaire paths start with the existing
+age, sex, and skin-type questions.

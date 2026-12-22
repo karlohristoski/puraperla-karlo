@@ -25,8 +25,17 @@
       </div>
       <div class="header-actions">
         <button id="fun-tip-btn" type="button" class="btn-tip" aria-haspopup="dialog">
-          ✦ Откриј факт
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z" />
+          </svg>
+          <span>Откриј совет</span>
         </button>
+        <a
+          class="btn-tip btn-about"
+          href="https://puraperla.mk/index.php?route=information/information&amp;information_id=4"
+        >
+          Повеќе за нас
+        </a>
         <div class="header-badge" aria-label="Приватност">
           <span class="privacy-dot" aria-hidden="true"></span>
           <span>Одговорите не се зачувуваат</span>
@@ -45,25 +54,86 @@
         од производите на Pura Perla, прилагодена на вашите потреби.
       </p>
 
+      <div class="welcome-actions">
+        <button id="start-btn" type="button" class="btn btn-primary btn-lg">
+          <span>Продолжи без AI анализа</span>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="ai-entry-box">
+        <button id="open-ai-scan-btn" type="button" class="btn btn-ai btn-lg">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z" />
+          </svg>
+          <span>Скенирај ја кожата со AI</span>
+        </button>
+        <p class="ai-entry-desc">
+          AI анализа со фотографија засега е исклучена додека се проверуваат условите за приватност и возраст.
+        </p>
+        <p class="ai-entry-meta">Опционално · Фотографија засега не се бара</p>
+      </div>
+
       <div class="welcome-highlights">
         <div class="highlight-item">
+          <span class="highlight-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+          </span>
           <span class="highlight-title">Без регистрација</span>
           <span class="highlight-desc">Започнете веднаш, без име, е-пошта или сметка.</span>
         </div>
         <div class="highlight-item">
+          <span class="highlight-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </span>
           <span class="highlight-title">Целосна приватност</span>
           <span class="highlight-desc">Одговорите остануваат само привремено во прелистувачот и се бришат при
             освежување.</span>
         </div>
         <div class="highlight-item">
+          <span class="highlight-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+          </span>
           <span class="highlight-title">Линкови до продавницата</span>
           <span class="highlight-desc">Проверете ги тековните цени и детали директно на puraperla.mk.</span>
         </div>
       </div>
+    </section>
 
-      <div class="welcome-actions">
-        <button id="start-btn" type="button" class="btn btn-primary btn-lg">
-          Започнете консултација
+    <!-- Optional AI Skin Scan screen -->
+    <section id="ai-scan-screen" class="screen card ai-scan-card" aria-labelledby="ai-scan-title" hidden>
+      <p class="eyebrow">Опционална AI анализа</p>
+      <h2 id="ai-scan-title" class="section-heading">Скенирај ја кожата со AI</h2>
+      <div id="ai-unavailable-status" class="notice-banner ai-unavailable-notice" role="status">
+        <p class="ai-unavailable-title">AI анализата моментално не е достапна.</p>
+        <p class="ai-unavailable-description">
+          Во моментов работиме на подобрување на оваа функционалност. Во меѓувреме, можете да продолжите со
+          прашалникот и да добиете персонализирани препораки за нега на вашата кожа.
+        </p>
+      </div>
+
+      <div class="ai-scan-actions">
+        <button id="ai-analyze-btn" type="button" class="btn btn-ai btn-lg" disabled aria-describedby="ai-unavailable-status">
+          Започни анализа
+        </button>
+        <button id="ai-continue-btn" type="button" class="btn btn-primary btn-lg">
+          <span>Продолжи без AI анализа</span>
+        </button>
+        <button id="ai-back-btn" type="button" class="btn btn-secondary">
+          Назад
         </button>
       </div>
     </section>
@@ -102,7 +172,7 @@
     <section id="loading-screen" class="screen card loading-card" aria-live="polite" hidden>
       <div class="spinner" aria-hidden="true"></div>
       <h2 class="loading-title">Ја подготвуваме вашата рутина...</h2>
-      <p class="loading-text">Ги анализ/ираме вашите одговори локално во вашиот прелистувач.</p>
+      <p class="loading-text">Ги анализираме вашите одговори локално во вашиот прелистувач.</p>
     </section>
 
     <!-- Result screen -->
@@ -168,6 +238,13 @@
       </section>
 
       <aside class="card disclaimer-card" aria-label="Важна напомена">
+        <span class="disclaimer-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+        </span>
         <p id="medical-disclaimer" class="disclaimer-text">
           Овој советник дава општи предлози за нега, не медицински совет. За проблеми со кожата, консултирајте
           дерматолог.
@@ -223,6 +300,7 @@
   <script src="data.js"></script>
   <script src="test-cases.js"></script>
   <script src="cart.js"></script>
+  <script src="skin-scan.js"></script>
   <script src="app.js"></script>
 </body>
 

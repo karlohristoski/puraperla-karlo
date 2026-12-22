@@ -6,6 +6,13 @@ const PRICE_DISCLAIMER = 'Цената може да варира';
 const MIN_QTY = 1;
 const MAX_QTY = 10;
 
+// Reuse the existing questions, but require age, sex, and skin type first.
+const QUESTION_FLOW = [
+  QUESTIONS.find((question) => question.id === 'age'),
+  QUESTIONS.find((question) => question.id === 'gender'),
+  ...QUESTIONS.filter((question) => !['age', 'gender'].includes(question.id))
+];
+
 // In-memory consultation state (reset on refresh, close, or restart).
 let state = createEmptyState();
 
@@ -200,6 +207,11 @@ function buildRoutineItems(routine) {
       continue;
     }
 
+      if (!product.inStock) {
+        missingLabels.push(product.name);
+        continue;
+      }
+
       items.push({
         product,
         quantity: 1,
@@ -225,7 +237,7 @@ function buildRoutineItems(routine) {
 
   // Show exactly one main screen at a time.
   function showScreen(screenId) {
-    const screens = ['welcome-screen', 'quiz-screen', 'loading-screen', 'result-screen'];
+    const screens = ['welcome-screen', 'ai-scan-screen', 'quiz-screen', 'loading-screen', 'result-screen'];
     for (const id of screens) {
       const el = document.getElementById(id);
       if (el) {
@@ -246,8 +258,8 @@ function buildRoutineItems(routine) {
 
   // Render the current question, its options, progress bar, and button states.
   function renderQuestion() {
-    const question = QUESTIONS[state.currentIndex];
-    const total = QUESTIONS.length;
+    const question = QUESTION_FLOW[state.currentIndex];
+    const total = QUESTION_FLOW.length;
     const currentNum = state.currentIndex + 1;
 
     document.getElementById('question-group').textContent = question.group;
@@ -380,7 +392,7 @@ function buildRoutineItems(routine) {
 
   // Handle the Continue / Finish button, including early stop for normal skin.
   function handleNext() {
-    const question = QUESTIONS[state.currentIndex];
+    const question = QUESTION_FLOW[state.currentIndex];
     if (!hasAnswer(question)) {
       showValidation('Ве молиме изберете барем еден одговор за да продолжите.');
       return;
@@ -394,8 +406,8 @@ function buildRoutineItems(routine) {
       return;
     }
 
-    if (state.currentIndex < QUESTIONS.length - 1) {
-      const nextQuestion = QUESTIONS[state.currentIndex + 1];
+    if (state.currentIndex < QUESTION_FLOW.length - 1) {
+      const nextQuestion = QUESTION_FLOW[state.currentIndex + 1];
       if (nextQuestion.group !== question.group) {
         triggerPearlAnimation(`Секцијата „${question.group}“ е завршена`);
       }
@@ -695,7 +707,7 @@ function buildRoutineItems(routine) {
           const missingEl = document.getElementById('missing-products-note');
           if (Array.isArray(excludedLabels) && excludedLabels.length > 0) {
             missingEl.textContent =
-              `Исклучени производи кои сè уште не се во продавницата: ${excludedLabels.join(', ')}.`;
+              `Не се прикажуваат производи што моментално не се достапни: ${excludedLabels.join(', ')}.`;
             missingEl.hidden = false;
           } else {
             missingEl.hidden = true;
@@ -1008,11 +1020,20 @@ function triggerPearlAnimation(message) {
 }
 
 // Attach all UI event listeners once the DOM is ready.
+function beginQuestionnaire() {
+  clearConsultationState();
+  renderQuestion();
+  showScreen('quiz-screen');
+}
+
 function initApp() {
-  document.getElementById('start-btn').addEventListener('click', () => {
-    clearConsultationState();
-    renderQuestion();
-    showScreen('quiz-screen');
+  document.getElementById('start-btn').addEventListener('click', beginQuestionnaire);
+  document.getElementById('open-ai-scan-btn').addEventListener('click', () => {
+    showScreen('ai-scan-screen');
+  });
+  document.getElementById('ai-continue-btn').addEventListener('click', beginQuestionnaire);
+  document.getElementById('ai-back-btn').addEventListener('click', () => {
+    showScreen('welcome-screen');
   });
 
   document.getElementById('back-btn').addEventListener('click', handleBack);
